@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Console — Self-hosted database console</title>
+  <meta name="description" content="Next.js console for a self-hosted Neon cluster. Projects and branches are stored in SQLite. Cluster calls go to the storage controller, pageserver, and neon_local.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Xeon-Platform-Self_Host/">
+  <meta property="og:title" content="Neon Console">
+  <meta property="og:description" content="Next.js console for a self-hosted Neon cluster. Projects and branches are stored in SQLite. Cluster calls go to the storage controller, pageserver, and neon_local.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Xeon-Platform-Self_Host/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Neon Console</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Next.js · TypeScript</p>
+          <h1 id="content" tabindex="-1">Neon Console</h1>
+          <p class="tagline">Browse projects, branches, and SQL for a Neon cluster you run yourself.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Next.js</li>
+            <li>React</li>
+            <li>TypeScript</li>
+            <li>SQLite</li>
+            <li>Drizzle</li>
+            <li>pg</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Xeon-Platform-Self_Host">View on GitHub</a>
+            <!-- Live Preview: add <a class="btn btn-live" href="REAL_URL">Live Preview</a> only when a real deployed URL exists. See TEMPLATE.md. -->
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="18" y="34" width="74" height="92" rx="4" stroke="#ffffff" stroke-width="3"/>
+            <path d="M18 52h74" stroke="#e10600" stroke-width="3"/>
+            <rect x="30" y="66" width="38" height="6" fill="#e10600"/>
+            <rect x="30" y="80" width="50" height="6" fill="#ffffff"/>
+            <rect x="30" y="94" width="28" height="6" fill="#ffffff"/>
+            <ellipse cx="122" cy="56" rx="24" ry="9" stroke="#ffffff" stroke-width="3"/>
+            <path d="M98 56v46c0 5 10.7 9 24 9s24-4 24-9V56" stroke="#ffffff" stroke-width="3"/>
+            <path d="M98 78c0 5 10.7 9 24 9s24-4 24-9" stroke="#e10600" stroke-width="3"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Package</dt>
+              <dd>neon-platform 0.1.0</dd>
+            </div>
+            <div>
+              <dt>Metadata</dt>
+              <dd>.data/neon-console.db</dd>
+            </div>
+            <div>
+              <dt>Cluster</dt>
+              <dd>storage controller, pageserver, neon_local</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>This repository is <code>Siddhubn/Xeon-Platform-Self_Host</code>. The Next.js app titles itself Neon Console. <code>package.json</code> names the package <code>neon-platform</code>. <code>src/app/page.tsx</code> redirects <code>/</code> to <code>/projects</code>. If there is no session, the dashboard layout sends you to <code>/login</code>.</p>
+          <p>The console keeps its own records in SQLite at <code>.data/neon-console.db</code>. Drizzle opens that file from <code>src/lib/db/index.ts</code>, creates tables on first use, and seeds three users plus an organisation named My Organisation when those tables are empty. Postgres data stays on the Neon cluster. The console does not start the cluster.</p>
+          <p>Project and branch calls go through <code>src/lib/providers/self-hosted-neon-provider.ts</code>. That file uses the vendored SDK in <code>src/lib/sdk-vendor</code> to talk to the storage controller, and it calls the pageserver directly for timelines. Compute endpoints go through the <code>neon_local</code> CLI wrapper in <code>src/lib/neon-local-cli.ts</code>.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Projects and branches</h3>
+            <p>A project maps to a Neon tenant. A branch maps to a timeline. The project sidebar links dashboard, branches, monitoring, resources, and settings.</p>
+          </article>
+          <article class="card">
+            <h3>SQL and tables</h3>
+            <p>The project routes <code>/data</code> and <code>/sql-editor</code> browse tables and run SQL through <code>/api/sql/query</code>. Query text is stored in the <code>query_history</code> table.</p>
+          </article>
+          <article class="card">
+            <h3>Roles, databases, compute</h3>
+            <p>The same sidebar lists compute, roles, and databases. Role and database creation can fall back to SQLite metadata when Postgres or compute_ctl cannot be reached. The provider file says so.</p>
+          </article>
+          <article class="card">
+            <h3>Backups and import</h3>
+            <p>Backup files default to <code>.data/backups</code> unless <code>BACKUP_STORAGE_PATH</code> is set. Import routes can test a Postgres connection string, compare schemas, and start a job.</p>
+          </article>
+          <article class="card">
+            <h3>Data API and masking</h3>
+            <p>The Data API proxy lives at <code>/api/data-api/proxy/[projectId]/[branchId]/[databaseName]/...</code>. Anonymization rules are applied in <code>src/lib/data-masking/masking-engine.ts</code>. Security Advisor is a separate page.</p>
+          </article>
+          <article class="card">
+            <h3>Connection strings</h3>
+            <p><code>resolveHost</code> picks a host for local, private, Tailscale, public, or auto mode. Public mode uses <code>NEON_FUNNEL_HOST</code> when set, otherwise <code>NEON_PUBLIC_DOMAIN</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run this console next to a Neon cluster you already operate. The login page calls the host Ubuntu 24.04 LTS. Nothing in the repo publishes a deployed URL for the Next.js app.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>A cluster on one machine</h3>
+            <p>Open the console in a browser, sign in with a demo account, and manage projects whose metadata sits in the local SQLite file.</p>
+          </article>
+          <article class="card">
+            <h3>A branch for a task</h3>
+            <p>Create and rename branches, then point SQL, tables, roles, and databases at the branch selected in the sidebar.</p>
+          </article>
+          <article class="card">
+            <h3>A copy or a restore</h3>
+            <p>Take a backup, restore one, or import tables from another Postgres database with the import job routes.</p>
+          </article>
+          <article class="card">
+            <h3>A client on another machine</h3>
+            <p>The connection dialog can emit a string for localhost, a private host, Tailscale, or a public Funnel or domain host. Scripts under <code>src/lib/proxy/</code> install the proxy on a server path <code>/opt/neon/proxy-config</code>. They are not the command that starts this console.</p>
+          </article>
+        </div>
+        <p class="prose">The login screen lists autoscaling and built-in PgBouncer. The connection code only fills a pooler host when <code>NEON_POOLER_HOST</code> is set. The compute client comments mention an <code>/autoscaling_metrics</code> path on compute_ctl. This page does not treat the login slogans as behavior.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Node.js 20.9.0 or newer. <code>next@16.3.0</code> in <code>package-lock.json</code> sets <code>engines.node</code> to <code>&gt;=20.9.0</code>.</li>
+            <li>npm. The repo includes <code>package-lock.json</code>. The README also lists yarn, pnpm, and bun. Those lockfiles are not here.</li>
+            <li><code>better-sqlite3</code> is a native addon in <code>package.json</code>. Install compiles it.</li>
+            <li>A sibling directory <code>../neon-platform-sdk</code> if you want <code>npm install</code> to finish. See the note under the install block. The TypeScript imports use the copy already committed in <code>src/lib/sdk-vendor</code>.</li>
+            <li>A running Neon cluster if you want live tenants, timelines, and computes. The npm scripts do not start pageserver, the storage controller, or <code>neon_local</code>.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/Xeon-Platform-Self_Host.git
+cd Xeon-Platform-Self_Host
+npm install</code></pre>
+        </div>
+        <p><code>package.json</code> depends on <code>neon-platform-sdk</code> with <code>file:../neon-platform-sdk</code>. That folder is not in this repo. <code>npm install</code> stops if the sibling path is missing. <code>src/lib/sdk.ts</code> re-exports <code>src/lib/sdk-vendor</code>, and no script in <code>package.json</code> copies the SDK into that folder. The comment in <code>src/lib/sdk.ts</code> says the copy happens during build.</p>
+        <p>The README says to edit <code>app/page.tsx</code>. The home page is <code>src/app/page.tsx</code>, and it only redirects.</p>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env.example</code>. <code>.gitignore</code> ignores <code>.env*</code>, <code>proxy.env</code>, and <code>.env.local</code>. Next.js reads a <code>.env</code> file from the project root. <code>src/lib/sdk-vendor/config.js</code> also loads one through <code>dotenv/config</code>. Names only. Do not commit values.</p>
+        <p>Routes such as <code>/api/projects</code> import the provider, which imports the SDK. <code>config.js</code> builds its object at load time and throws <code>ConfigurationError</code> if any name below is missing or blank. <code>POSTGRES_PORT</code> and <code>MINIO_PORT</code> must be positive integers. <code>MINIO_SSL</code> must be <code>true</code> or <code>false</code>.</p>
+        <dl class="env-list">
+          <div>
+            <dt>STORAGE_CONTROLLER_URL</dt>
+            <dd>Required. The SDK HTTP client uses this URL. It is the only config field the SDK constructor reads.</dd>
+          </div>
+          <div>
+            <dt>PAGESERVER_URL</dt>
+            <dd>Required by <code>config.js</code>, or the SDK module throws. The provider also reads it for direct timeline fetches and falls back to <code>http://localhost:9898</code> only if that line runs. <code>config.d.ts</code> says this URL is optional until a PageserverClient exists. <code>requireEnv</code> still demands it.</dd>
+          </div>
+          <div>
+            <dt>ENDPOINT_STORAGE_URL</dt>
+            <dd>Required by <code>config.js</code>. No client in <code>src/lib/sdk-vendor/index.js</code> reads it. The type comment says it is optional until EndpointStorageClient exists.</dd>
+          </div>
+          <div>
+            <dt>POSTGRES_HOST</dt>
+            <dd>Required by <code>config.js</code>. Data and backup routes that do not need that throw use <code>localhost</code> when it is unset.</dd>
+          </div>
+          <div>
+            <dt>POSTGRES_PORT</dt>
+            <dd>Required by <code>config.js</code>. Other files disagree on the fallback: <code>5432</code> in the data and backup routes, <code>55432</code> in <code>src/lib/neon-local-cli.ts</code> and <code>src/lib/import-service.ts</code>.</dd>
+          </div>
+          <div>
+            <dt>POSTGRES_USER</dt>
+            <dd>Required by <code>config.js</code>. Data routes fall back to <code>cloud_admin</code>. One provider mapping falls back to <code>neondb_owner</code>.</dd>
+          </div>
+          <div>
+            <dt>POSTGRES_PASSWORD</dt>
+            <dd>Required by <code>config.js</code>. Data, backup, masking, and provider routes fall back to <code>helloworld</code> when it is unset. The connection service falls back to an empty string instead.</dd>
+          </div>
+          <div>
+            <dt>POSTGRES_DATABASE</dt>
+            <dd>Required by <code>config.js</code>. Several routes fall back to <code>neondb</code>.</dd>
+          </div>
+          <div>
+            <dt>MINIO_ENDPOINT</dt>
+            <dd>Required by <code>config.js</code>. No Minio client is constructed. <code>index.js</code> lists MinioClient as a later addition.</dd>
+          </div>
+          <div>
+            <dt>MINIO_PORT</dt>
+            <dd>Required positive integer. Stored on the config object and not read by a client.</dd>
+          </div>
+          <div>
+            <dt>MINIO_ACCESS_KEY</dt>
+            <dd>Required by <code>config.js</code>. Not read after the config object is built.</dd>
+          </div>
+          <div>
+            <dt>MINIO_SECRET_KEY</dt>
+            <dd>Required by <code>config.js</code>. Not read after the config object is built.</dd>
+          </div>
+          <div>
+            <dt>MINIO_BUCKET</dt>
+            <dd>Required by <code>config.js</code>. Not read after the config object is built.</dd>
+          </div>
+          <div>
+            <dt>MINIO_SSL</dt>
+            <dd>Required. Must be the text <code>true</code> or <code>false</code>.</dd>
+          </div>
+        </dl>
+        <p>These are optional. The SDK does not require them.</p>
+        <dl class="env-list">
+          <div>
+            <dt>NEXT_PUBLIC_POSTGRES_HOST</dt>
+            <dd>Compute pages fall back to <code>127.0.0.1</code>.</dd>
+          </div>
+          <div>
+            <dt>NEXT_PUBLIC_POSTGRES_PORT</dt>
+            <dd>Compute pages fall back to <code>55432</code>.</dd>
+          </div>
+          <div>
+            <dt>BACKUP_STORAGE_PATH</dt>
+            <dd>Backup files. Falls back to <code>.data/backups</code> under the project directory.</dd>
+          </div>
+          <div>
+            <dt>NEON_LOCAL_PATH</dt>
+            <dd>Path to the <code>neon_local</code> binary. Falls back to <code>$HOME/.neon/local/neon_local</code>. The wrapper also looks for <code>neon_local</code> or <code>neon-local</code> on <code>PATH</code>.</dd>
+          </div>
+          <div>
+            <dt>NEON_CONNECTION_HOST</dt>
+            <dd>If set, <code>resolveHost</code> returns this host before the selected network mode.</dd>
+          </div>
+          <div>
+            <dt>NEON_POSTGRES_PORT</dt>
+            <dd>Port used with <code>NEON_CONNECTION_HOST</code>. Otherwise the compute port is used.</dd>
+          </div>
+          <div>
+            <dt>NEON_TAILSCALE_HOST</dt>
+            <dd>Optional Tailscale hostname. Empty if unset.</dd>
+          </div>
+          <div>
+            <dt>NEON_TAILSCALE_IP</dt>
+            <dd>Optional Tailscale IPv4. Empty if unset.</dd>
+          </div>
+          <div>
+            <dt>NEON_TAILSCALE_DNS_NAME</dt>
+            <dd>Optional MagicDNS name. Empty if unset.</dd>
+          </div>
+          <div>
+            <dt>NEON_TAILSCALE_PORT</dt>
+            <dd>Port for a Tailscale host. Falls back to the compute port.</dd>
+          </div>
+          <div>
+            <dt>NEON_FUNNEL_HOST</dt>
+            <dd>Public mode prefers this host when it is set.</dd>
+          </div>
+          <div>
+            <dt>NEON_FUNNEL_PORT</dt>
+            <dd>Used with the Funnel host. Falls back to <code>443</code>.</dd>
+          </div>
+          <div>
+            <dt>NEON_PUBLIC_DOMAIN</dt>
+            <dd>Public mode builds <code>&lt;endpoint-id&gt;.{domain}</code> when no Funnel host is set. If both are unset, public mode returns an empty host.</dd>
+          </div>
+          <div>
+            <dt>NEON_PROXY_PORT</dt>
+            <dd><code>src/lib/connection/connection-service.ts</code> and <code>connection-string-generator.ts</code> fall back to <code>65432</code>. Public mode in <code>connection-host-resolver.ts</code> falls back to <code>5432</code>. <code>src/lib/proxy/setup.sh</code> prints port <code>65432</code>.</dd>
+          </div>
+          <div>
+            <dt>NEON_POOLER_HOST</dt>
+            <dd>Optional. Empty string if unset, and then no pooler URI is offered.</dd>
+          </div>
+          <div>
+            <dt>NEON_POOLER_PORT</dt>
+            <dd>Optional. Parsed only when it is set. The string generator uses <code>5432</code> when a pooler port was not passed in.</dd>
+          </div>
+          <div>
+            <dt>TAILSCALE_HOST</dt>
+            <dd>Used when a read-replica connection string is asked for with method <code>tailscale</code>. If it is unset, the replica host is kept.</dd>
+          </div>
+          <div>
+            <dt>LAN_HOST</dt>
+            <dd>Used when that helper is called with method <code>lan</code>. If it is unset, the replica host is kept. It is not a fallback for Tailscale.</dd>
+          </div>
+        </dl>
+        <p>The settings screens at <code>/settings</code> and <code>/projects/[projectId]/settings</code> start the form at storage controller <code>http://localhost:1234</code>, pageserver <code>http://localhost:9898</code>, endpoint storage <code>http://localhost:9993</code>, Postgres <code>localhost:5432</code> as user <code>neondb_owner</code> on database <code>neondb</code>, and MinIO <code>localhost:9000</code> with bucket <code>neon-data</code>. Save only flips a React flag. It does not write a <code>.env</code> file.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Dev server</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-dev" aria-label="Copy dev server command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-dev">npm run dev</code></pre>
+        </div>
+        <p><code>npm run dev</code> runs <code>next dev</code> with no port flag. The README says to open <code>http://localhost:3000</code>. <code>/</code> redirects to <code>/projects</code>, and an unsigned session is sent to <code>/login</code>.</p>
+        <p>Sign-in checks three demo accounts in <code>src/lib/auth-context.tsx</code>. The password for each is <code>neon</code>.</p>
+        <ul class="route-list">
+          <li><code>admin@neon.io</code> role admin</li>
+          <li><code>dev@neon.io</code> role developer</li>
+          <li><code>readonly@neon.io</code> role readonly</li>
+        </ul>
+        <p>The same three emails and the same password sit in <code>src/lib/auth/password-store.ts</code> for <code>POST /api/auth/login</code>. The client tries the demo map first, then that API. A successful login writes a <code>neon_session</code> cookie for 7 days. The SQLite seed inserts the users and roles, not the passwords. The failed-login message on the page prints the admin email and password.</p>
+        <p>After you are signed in, the global sidebar links:</p>
+        <ul class="route-list">
+          <li><code>http://localhost:3000/projects</code></li>
+          <li><code>http://localhost:3000/organisations</code></li>
+          <li><code>http://localhost:3000/people</code></li>
+          <li><code>http://localhost:3000/account</code></li>
+          <li><code>http://localhost:3000/docs</code> Help &amp; Support</li>
+        </ul>
+        <p>Inside a project, the sidebar links dashboard, branches, monitoring, resources, settings, tables (<code>/data</code>), SQL editor, compute, roles, databases, backups, import, Data API, data anonymization, security advisor, and nodes.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Production scripts</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-start" aria-label="Copy production commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-start">npm run build
+npm run start</code></pre>
+        </div>
+        <p><code>npm run lint</code> runs <code>eslint</code>. There is no Dockerfile and no migrate script in <code>package.json</code>. Table creation happens inside <code>getDb()</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Next.js 16.3.0</strong>
+            <p>App Router under <code>src/app</code>. <code>next.config.ts</code> marks <code>better-sqlite3</code> and <code>pg</code> as server external packages and sets the server action body limit to 2mb.</p>
+          </li>
+          <li>
+            <strong>React 19.2.8</strong>
+            <p><code>react</code> and <code>react-dom</code> are pinned to 19.2.8. UI state, including the session, lives in client components.</p>
+          </li>
+          <li>
+            <strong>TypeScript 5</strong>
+            <p><code>tsconfig.json</code> maps <code>@/*</code> to <code>./src/*</code>. Strict mode is on.</p>
+          </li>
+          <li>
+            <strong>Tailwind CSS 4</strong>
+            <p><code>tailwindcss</code> and <code>@tailwindcss/postcss</code> are dev dependencies. <code>postcss.config.mjs</code> wires the PostCSS plugin.</p>
+          </li>
+          <li>
+            <strong>Geist</strong>
+            <p><code>src/app/layout.tsx</code> loads Geist and Geist Mono with <code>next/font</code>. The README is right about that part.</p>
+          </li>
+          <li>
+            <strong>better-sqlite3 and Drizzle</strong>
+            <p><code>src/lib/db/index.ts</code> uses <code>drizzle-orm/better-sqlite3</code>. WAL mode and foreign keys are turned on. <code>drizzle-kit</code> is started by <code>/api/data/studio</code>, which writes a temporary <code>drizzle.config.ts</code> and opens Drizzle Studio.</p>
+          </li>
+          <li>
+            <strong>pg</strong>
+            <p>SQL, backups, import, masking, and the Data API use the <code>pg</code> client against the compute host.</p>
+          </li>
+          <li>
+            <strong>Vendored neon-platform-sdk</strong>
+            <p><code>src/lib/sdk-vendor/utils/http.js</code> uses <code>axios</code> and <code>axios-retry</code>. The public entry constructs a storage-controller client only.</p>
+          </li>
+          <li>
+            <strong>js-cookie and lucide-react</strong>
+            <p>The session cookie is written with <code>js-cookie</code>. Icons come from <code>lucide-react</code>.</p>
+          </li>
+          <li>
+            <strong>uuid</strong>
+            <p>Listed in <code>package.json</code>. No file under <code>src/</code> imports it. Ids in the provider use <code>crypto.randomBytes</code>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are gaps already visible in the repo. They are not a new feature list.</p>
+        </div>
+        <ol class="steps">
+          <li>Replace the create-next-app README. It still tells you to edit <code>app/page.tsx</code> and to use yarn, pnpm, or bun. The home file is <code>src/app/page.tsx</code>, and the lockfile is npm.</li>
+          <li>Point <code>package.json</code> at the vendored SDK, or add the copy step the comment in <code>src/lib/sdk.ts</code> describes. <code>npm install</code> still requires <code>../neon-platform-sdk</code>, which this repo does not contain.</li>
+          <li>Stop requiring <code>PAGESERVER_URL</code>, <code>ENDPOINT_STORAGE_URL</code>, <code>POSTGRES_*</code>, and <code>MINIO_*</code> in <code>src/lib/sdk-vendor/config.js</code> until a client reads them. <code>index.js</code> only uses <code>config.storage.controllerUrl</code>. The provider imports <code>config</code> and never reads that binding. The file comment says PageserverClient, MinioClient, and EndpointStorageClient are not built yet.</li>
+          <li>Make the connection-form Save button persist something. On <code>/settings</code> and on <code>/projects/[projectId]/settings</code> it sets a saved flag for two seconds and tells you to restart the server. It does not write env vars. Project rename on the project settings page is a different control, and that one does call the rename API.</li>
+          <li>Validate Data API JWTs. <code>src/app/api/data-api/proxy/[projectId]/[branchId]/[databaseName]/[...path]/route.ts</code> has a TODO: when anonymous access is off it only checks that an <code>Authorization: Bearer</code> header is present.</li>
+          <li>Pick one fallback for <code>POSTGRES_PORT</code> (<code>5432</code> versus <code>55432</code>) and one for <code>NEON_PROXY_PORT</code> (<code>5432</code> in the public host resolver versus <code>65432</code> in the connection service). Add the <code>.env.example</code> the gitignore implies and the repo does not contain.</li>
+          <li>Store passwords the way <code>src/lib/auth/password-store.ts</code> describes. The comment says a real deployment would hash them in the database. Today they live in two in-memory maps, and the Forgot password control on the login page has no click handler.</li>
+          <li>Decide what the unlinked top-level pages are for. <code>src/app/(dashboard)/</code> also has SQL editor, data, backups, compute, and similar routes. The global sidebar does not link them. The project sidebar links the copies under <code>/projects/[projectId]/</code>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
